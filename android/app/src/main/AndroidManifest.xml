@@ -30,8 +30,8 @@
 
         </activity>
 
-        <!-- One tap: start the modem for the plugged-in radio and open WoAD. Also offered when a
-             USB radio interface is plugged in, so Android can remember it ("Always"). -->
+        <!-- One tap: start the modem for the plugged-in radio and open WoAD. Deliberately not started
+             on USB plug-in, so other radio apps (JS8Call...) keep the radio when they are used. -->
         <activity
             android:name=".WinlinkActivity"
             android:exported="true"
@@ -44,12 +44,6 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <intent-filter>
-                <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
-            </intent-filter>
-            <meta-data
-                android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
-                android:resource="@xml/usb_device_filter" />
         </activity>
 
         <service
