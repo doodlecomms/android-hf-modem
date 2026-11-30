@@ -90,8 +90,8 @@ class Prefs(context: Context) {
     var mode by string("mode", Mode.HF2300.name)
     var ptt by string("ptt", Ptt.VOX.name)
     var rigctld by string("rigctld", "192.168.1.10:4532")
-    var driveDb by int("driveDb", -5)
-    var audioLatencyMs by int("audioLatencyMs", 0)
+    var driveDb by int("driveDb", -15) // -15 dB worked on air (FT-857D/Digirig, QMX)
+    var audioLatencyMs by int("audioLatencyMs", 250) // phone USB audio + radio switching; 250 worked on air
     var rigModel by int("rigModel", 1022) // Hamlib model: 1022 Yaesu FT-857, 2057 QRP Labs QMX
     var rigBaud by int("rigBaud", 38400)
     var rigPttRts by bool("rigPttRts", true) // key on the adapter's RTS line (Digirig), else CAT

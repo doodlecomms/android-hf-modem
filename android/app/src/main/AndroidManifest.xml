@@ -22,7 +22,23 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Offer xara for USB radio interfaces, so Android can remember it ("Always") -->
+
+        </activity>
+
+        <!-- One tap: start the modem for the plugged-in radio and open WoAD. Also offered when a
+             USB radio interface is plugged in, so Android can remember it ("Always"). -->
+        <activity
+            android:name=".WinlinkActivity"
+            android:exported="true"
+            android:label="Winlink"
+            android:icon="@android:drawable/sym_action_email"
+            android:taskAffinity=".winlink"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
             </intent-filter>
