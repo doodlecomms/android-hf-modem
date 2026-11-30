@@ -33,8 +33,15 @@ class WinlinkActivity : Activity() {
         }
         val adapter = RigControl.adapters(this).firstOrNull()
             ?: return settings("No radio interface found. Plug in the Digirig or the radio's USB cable.")
-        preset(prefs, adapter)
         say("Starting the modem…")
+        // On plug-in, Android reports the USB device before its sound card is ready: wait for it
+        thread(name = "wait-audio") {
+            val ok = (1..20).any { preset(prefs, adapter) || run { Thread.sleep(250); false } }
+            main.post { if (ok) start(prefs) else settings("The radio's USB audio did not appear. Replug it and try again.") }
+        }
+    }
+
+    private fun start(prefs: Prefs) {
         RigControl.connect(this, prefs.rigModel, prefs.rigBaud, prefs.rigPttRts) { err ->
             if (err != null) return@connect settings(err)
             Modem.start(this, prefs.config())
@@ -45,8 +52,11 @@ class WinlinkActivity : Activity() {
         }
     }
 
-    /** Radio, PTT and audio for the interface that is plugged in; the user's other settings stay. */
-    private fun preset(prefs: Prefs, dev: UsbDevice) {
+    /**
+     * Radio, PTT and audio for the interface that is plugged in; the user's other settings stay.
+     * False if its USB audio input and output are not both present yet (no stale device ids are kept).
+     */
+    private fun preset(prefs: Prefs, dev: UsbDevice): Boolean {
         val name = dev.productName.orEmpty()
         val qmx = name.contains("QMX", ignoreCase = true)
         prefs.ptt = Ptt.HAMLIB.name
@@ -60,9 +70,12 @@ class WinlinkActivity : Activity() {
         val ins = AudioDevices.list(this, true).filter { it.usb }
         val outs = AudioDevices.list(this, false).filter { it.usb }
         val match = { d: Device -> if (qmx) d.label.contains("QMX", true) else !d.label.contains("QMX", true) }
-        (ins.firstOrNull(match) ?: ins.firstOrNull())?.let { prefs.capture = it.id }
-        (outs.firstOrNull(match) ?: outs.firstOrNull())?.let { prefs.playback = it.id }
+        val i = ins.firstOrNull(match) ?: return false
+        val o = outs.firstOrNull(match) ?: return false
+        prefs.capture = i.id
+        prefs.playback = o.id
         if (prefs.audioLatencyMs == 0) prefs.audioLatencyMs = 250
+        return true
     }
 
     private fun openClient() {

@@ -8,6 +8,11 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
 
+    <!-- Android 11+ package visibility: the Winlink launcher opens WoAD -->
+    <queries>
+        <package android:name="com.sumusltd.woad" />
+    </queries>
+
     <application
         android:label="xara"
         android:networkSecurityConfig="@xml/network_security_config"
