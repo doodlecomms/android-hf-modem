@@ -22,8 +22,7 @@ Other radios that Hamlib supports should work, but are **not tested**.
 
 1. **xara:** install `xara-winlink.apk` from this release. Android asks you to allow installing from
    this source the first time.
-2. **WoAD:** install it from its official source:
-   https://play.google.com/store/apps/details?id=com.sumusltd.woad
+2. **WoAD:** download it free from its official site, https://woad.sumusltd.com/download/
 
 ## Set up xara (once)
 
