@@ -177,6 +177,7 @@ fun ModemScreen() {
     if (picking) RadioPicker({ picking = false }) { id ->
         rigModel = id.toString()
         rigBaud = HamlibModels.baudFor(id, rigBaud.toIntOrNull() ?: 38400).toString()
+        if (id == RadioPreset.QMX_MODEL) pttRts = false // the QMX keys over CAT, not RTS
         picking = false
     }
     val rigStatus by RigControl.status.collectAsState()
@@ -209,6 +210,13 @@ fun ModemScreen() {
         prefs.capture = capture; prefs.playback = playback
         prefs.monitor = monitor; prefs.monitorFrames = monitorFrames; prefs.monitorCalls = monitorCalls
         prefs.registered = registered
+        // Hamlib: set radio, PTT and audio from the interface that is plugged in (as the Winlink icon does)
+        if (ptt == Ptt.HAMLIB) RigControl.adapters(context).firstOrNull()?.let { dev ->
+            if (RadioPreset.apply(context, prefs, dev)) {
+                rigModel = prefs.rigModel.toString(); pttRts = prefs.rigPttRts
+                capture = prefs.capture; playback = prefs.playback
+            }
+        }
         val builtIn = listOfNotNull(inputs.find { it.id == capture }, outputs.find { it.id == playback }).filter { it.builtIn }
         problem = when {
             inputs.none { it.id == capture } || outputs.none { it.id == playback } -> "Choose an audio input and output."

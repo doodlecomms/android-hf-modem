@@ -4,7 +4,6 @@ import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.hardware.usb.UsbDevice
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -36,7 +35,7 @@ class WinlinkActivity : Activity() {
         say("Starting the modem…")
         // On plug-in, Android reports the USB device before its sound card is ready: wait for it
         thread(name = "wait-audio") {
-            val ok = (1..20).any { preset(prefs, adapter) || run { Thread.sleep(250); false } }
+            val ok = (1..20).any { RadioPreset.apply(this, prefs, adapter) || run { Thread.sleep(250); false } }
             main.post { if (ok) start(prefs) else settings("The radio's USB audio did not appear. Replug it and try again.") }
         }
     }
@@ -50,32 +49,6 @@ class WinlinkActivity : Activity() {
                 main.post { if (up) openClient() else settings("The modem did not start; see its Log.") }
             }
         }
-    }
-
-    /**
-     * Radio, PTT and audio for the interface that is plugged in; the user's other settings stay.
-     * False if its USB audio input and output are not both present yet (no stale device ids are kept).
-     */
-    private fun preset(prefs: Prefs, dev: UsbDevice): Boolean {
-        val name = dev.productName.orEmpty()
-        val qmx = name.contains("QMX", ignoreCase = true)
-        prefs.ptt = Ptt.HAMLIB.name
-        if (qmx) {
-            prefs.rigModel = 2057 // QRP Labs QMX: its own USB audio, PTT as a CAT command
-            prefs.rigPttRts = false
-        } else {
-            if (prefs.rigModel == 2057) prefs.rigModel = 1022 // a Digirig: back to the saved radio
-            prefs.rigPttRts = true // Digirig keys the DATA-port PTT on RTS
-        }
-        val ins = AudioDevices.list(this, true).filter { it.usb }
-        val outs = AudioDevices.list(this, false).filter { it.usb }
-        val match = { d: Device -> if (qmx) d.label.contains("QMX", true) else !d.label.contains("QMX", true) }
-        val i = ins.firstOrNull(match) ?: return false
-        val o = outs.firstOrNull(match) ?: return false
-        prefs.capture = i.id
-        prefs.playback = o.id
-        if (prefs.audioLatencyMs == 0) prefs.audioLatencyMs = 250
-        return true
     }
 
     private fun openClient() {
