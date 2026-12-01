@@ -36,7 +36,8 @@
             android:name=".WinlinkActivity"
             android:exported="true"
             android:label="Winlink"
-            android:icon="@android:drawable/sym_action_email"
+            android:icon="@mipmap/ic_winlink"
+            android:roundIcon="@mipmap/ic_winlink"
             android:taskAffinity=".winlink"
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
